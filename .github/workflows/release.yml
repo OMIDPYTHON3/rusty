@@ -1,0 +1,84 @@
+name: Release (amd64 + arm64)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-release:
+    name: Build amd64 + arm64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu
+
+      - name: Install arm64 cross linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Cache cargo and build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-both-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Build amd64
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Build arm64
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --release --locked --target aarch64-unknown-linux-gnu
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          install -Dm755 target/x86_64-unknown-linux-gnu/release/strata-monitor strata-monitor-linux-amd64
+          install -Dm755 target/aarch64-unknown-linux-gnu/release/strata-monitor strata-monitor-linux-arm64
+          for arch in amd64 arm64; do
+            sha256sum "strata-monitor-linux-$arch" > "strata-monitor-linux-$arch.sha256"
+            file "strata-monitor-linux-$arch" || true
+            ls -l "strata-monitor-linux-$arch" "strata-monitor-linux-$arch.sha256"
+          done
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: strata-monitor-linux-binaries
+          path: |
+            strata-monitor-linux-amd64
+            strata-monitor-linux-amd64.sha256
+            strata-monitor-linux-arm64
+            strata-monitor-linux-arm64.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            strata-monitor-linux-amd64
+            strata-monitor-linux-amd64.sha256
+            strata-monitor-linux-arm64
+            strata-monitor-linux-arm64.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
