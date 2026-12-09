@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.80"
 description = "Rusty - a professional, lightweight Linux system monitor TUI"
 license = "MIT"
-repository = "https://github.com/OMIDPYTHON3/amo-tui-monitor"
+repository = "https://github.com/OMIDPYTHON3/rusty"
 
 [dependencies]
 ratatui = "0.29"
