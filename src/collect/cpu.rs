@@ -12,6 +12,9 @@ pub struct CpuInfo {
     pub model: String,
     pub arch: String,
     pub cores: usize,
+    pub sockets: usize,
+    pub max_freq_mhz: Option<f64>,
+    pub cache_kb: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -259,11 +262,11 @@ fn detect_info() -> CpuInfo {
         model = hardware;
     }
     if model.is_empty() {
-        let names: Vec<String> = parts.iter().filter_map(|p| arm_part_name(p)).collect();
-        model = names.join(" / ");
+        model = device_tree_model().unwrap_or_default();
     }
     if model.is_empty() {
-        model = device_tree_model().unwrap_or_default();
+        let names: Vec<String> = parts.iter().filter_map(|p| arm_part_name(p)).collect();
+        model = names.join(" / ");
     }
     if model.is_empty() {
         model = "Unknown CPU".to_string();
@@ -271,12 +274,68 @@ fn detect_info() -> CpuInfo {
     if processors == 0 {
         processors = cpu_count();
     }
+    let sockets = {
+        let mut ids: Vec<String> = Vec::new();
+        for line in text.lines() {
+            if let Some((k, v)) = line.split_once(':') {
+                if k.trim() == "physical id" {
+                    let id = v.trim().to_string();
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+            }
+        }
+        ids.len().max(1)
+    };
     CpuInfo {
         vendor,
         model,
         arch: util::arch_label().to_string(),
         cores: processors.max(1),
+        sockets,
+        max_freq_mhz: read_max_freq_mhz(),
+        cache_kb: read_cache_kb(),
     }
+}
+
+fn read_max_freq_mhz() -> Option<f64> {
+    for path in [
+        "/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq",
+        "/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq",
+        "/sys/devices/system/cpu/cpu0/cpufreq/base_frequency",
+    ] {
+        if let Some(khz) = util::read_u64(path) {
+            if khz > 0 {
+                return Some(khz as f64 / 1000.0);
+            }
+        }
+    }
+    None
+}
+
+/// Sum of the L1/L2/L3 cache sizes exposed for cpu0.
+fn read_cache_kb() -> Option<u64> {
+    let base = "/sys/devices/system/cpu/cpu0/cache";
+    let mut total = 0u64;
+    let mut found = false;
+    for index in util::list_dir(base) {
+        if !index.starts_with("index") {
+            continue;
+        }
+        if let Some(text) = util::read_str(format!("{base}/{index}/size")) {
+            let (num, mult) = match text.chars().last() {
+                Some('K') | Some('k') => (text[..text.len() - 1].to_string(), 1),
+                Some('M') | Some('m') => (text[..text.len() - 1].to_string(), 1024),
+                _ => (text.clone(), 1),
+            };
+            if let Ok(n) = num.trim().parse::<u64>() {
+                total += n * mult;
+                found = true;
+            }
+        }
+    }
+    found.then_some(total)
 }
 
 fn arm_vendor(implementer: &str) -> String {

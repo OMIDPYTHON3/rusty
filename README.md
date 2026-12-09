@@ -34,7 +34,8 @@ history graphs. No daemon, no web server, no browser, no Docker, no root.
   cpufreq/hwmon/powercap RAPL, ARM SoCs through cpufreq/hwmon/thermal.
 - **GPU**: utilization, voltage, clock, power, temperature, VRAM total/used/free
   for AMD (amdgpu), Intel (i915/xe) and NVIDIA (nouveau sysfs, or the optional
-  `nvidia-smi` tool when installed).
+  `nvidia-smi` tool when installed). Detection also covers PCI display devices
+  and Android/SoC GPUs (Qualcomm KGSL, ARM Mali, devfreq) even without DRM.
 - **Memory**: total, used, available and cached RAM; swap total/used.
 - **Network**: per-interface RX/TX rates and totals, interface selection, live
   latency, packet loss and connection status. The probe is an unprivileged TCP

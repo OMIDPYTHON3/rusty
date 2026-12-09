@@ -67,11 +67,11 @@ pub fn draw(frame: &mut Frame, app: &App, area: Rect) {
                     Style::default().fg(theme.fg),
                 ),
                 Span::styled(
-                    widgets::pad_left(&util::format_rate(d.read_bps), 13),
+                    widgets::pad_left(&opt_rate(d.read_bps), 13),
                     Style::default().fg(theme.accent),
                 ),
                 Span::styled(
-                    widgets::pad_left(&util::format_rate(d.write_bps), 13),
+                    widgets::pad_left(&opt_rate(d.write_bps), 13),
                     Style::default().fg(theme.accent2),
                 ),
                 Span::styled(
@@ -190,6 +190,12 @@ fn panel(frame: &mut Frame, area: Rect, title: &str, app: &App, focused: bool) -
     let inner = block.inner(area);
     frame.render_widget(block, area);
     inner
+}
+
+fn opt_rate(value: Option<f64>) -> String {
+    value
+        .map(util::format_rate)
+        .unwrap_or_else(|| "N/A".to_string())
 }
 
 fn header(app: &App, cells: Vec<String>) -> Line<'static> {

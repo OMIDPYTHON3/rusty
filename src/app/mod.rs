@@ -175,8 +175,12 @@ impl App {
                 }
                 WidgetData::Disk(devs, mounts) => {
                     if let Some(dev) = disk::select(devs, &self.config.widgets.disk.device) {
-                        self.histories.disk_read.push(dev.read_bps, cap);
-                        self.histories.disk_write.push(dev.write_bps, cap);
+                        if let Some(v) = dev.read_bps {
+                            self.histories.disk_read.push(v, cap);
+                        }
+                        if let Some(v) = dev.write_bps {
+                            self.histories.disk_write.push(v, cap);
+                        }
                     }
                     let _ = mounts;
                 }

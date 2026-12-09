@@ -99,6 +99,21 @@ pub fn clock_now() -> String {
     format!("{:02}:{:02}:{:02}", tm.tm_hour, tm.tm_min, tm.tm_sec)
 }
 
+pub fn kernel_release() -> String {
+    if let Some(release) = read_str("/proc/sys/kernel/osrelease") {
+        return release;
+    }
+    // /proc may be restricted in sandboxes, but uname(2) still works.
+    unsafe {
+        let mut uts: libc::utsname = std::mem::zeroed();
+        if libc::uname(&mut uts) == 0 {
+            let release = std::ffi::CStr::from_ptr(uts.release.as_ptr());
+            return release.to_string_lossy().into_owned();
+        }
+    }
+    "unknown".to_string()
+}
+
 pub fn hostname() -> String {
     read_str("/proc/sys/kernel/hostname")
         .or_else(|| read_str("/etc/hostname"))

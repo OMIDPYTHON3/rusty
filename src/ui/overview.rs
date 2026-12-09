@@ -693,8 +693,12 @@ fn draw_disk(frame: &mut Frame, app: &App, area: Rect, focused: bool) {
                     dev.map(|d| {
                         format!(
                             "{} R  {} W",
-                            util::format_rate(d.read_bps),
-                            util::format_rate(d.write_bps)
+                            d.read_bps
+                                .map(util::format_rate)
+                                .unwrap_or_else(|| "N/A".into()),
+                            d.write_bps
+                                .map(util::format_rate)
+                                .unwrap_or_else(|| "N/A".into())
                         )
                     })
                     .unwrap_or_else(|| "N/A".to_string()),
@@ -704,8 +708,18 @@ fn draw_disk(frame: &mut Frame, app: &App, area: Rect, focused: bool) {
             "iops" => lines.push(Line::from(vec![
                 Span::styled("IOPS:  ", Style::default().fg(theme.fg)),
                 Span::styled(
-                    dev.map(|d| format!("{:.1} R  {:.1} W", d.read_iops, d.write_iops))
-                        .unwrap_or_else(|| "N/A".to_string()),
+                    dev.map(|d| {
+                        format!(
+                            "{} R  {} W",
+                            d.read_iops
+                                .map(|v| format!("{v:.1}"))
+                                .unwrap_or_else(|| "N/A".into()),
+                            d.write_iops
+                                .map(|v| format!("{v:.1}"))
+                                .unwrap_or_else(|| "N/A".into())
+                        )
+                    })
+                    .unwrap_or_else(|| "N/A".to_string()),
                     Style::default().fg(theme.accent2),
                 ),
             ])),

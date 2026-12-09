@@ -11,6 +11,10 @@ pub struct NetInterface {
     pub mac: Option<String>,
     pub state: String,
     pub speed_mbps: Option<u64>,
+    pub mtu: Option<u64>,
+    pub wireless: bool,
+    pub virtual_dev: bool,
+    pub carrier: Option<bool>,
     pub rx_bytes: u64,
     pub tx_bytes: u64,
     pub rx_rate: f64,
@@ -20,6 +24,18 @@ pub struct NetInterface {
 impl NetInterface {
     pub fn is_up(&self) -> bool {
         self.state == "up" || self.state == "unknown"
+    }
+
+    pub fn kind(&self) -> &'static str {
+        if self.name == "lo" {
+            "loopback"
+        } else if self.wireless {
+            "wireless"
+        } else if self.virtual_dev {
+            "virtual"
+        } else {
+            "ethernet"
+        }
     }
 }
 
@@ -78,6 +94,11 @@ impl NetworkCollector {
             let mac =
                 util::read_str(format!("{base}/address")).filter(|m| m != "00:00:00:00:00:00");
             let speed_mbps = util::read_u64(format!("{base}/speed")).filter(|s| *s > 0);
+            let mtu = util::read_u64(format!("{base}/mtu"));
+            let wireless = std::path::Path::new(&format!("{base}/wireless")).exists()
+                || std::path::Path::new(&format!("{base}/phy80211")).exists();
+            let virtual_dev = !std::path::Path::new(&format!("{base}/device")).exists();
+            let carrier = util::read_str(format!("{base}/carrier")).map(|v| v == "1");
             let (rx_rate, tx_rate) = match self.prev.get(&name) {
                 Some(p) => {
                     let secs = now.duration_since(p.at).as_secs_f64().max(0.001);
@@ -101,6 +122,10 @@ impl NetworkCollector {
                 mac,
                 state,
                 speed_mbps,
+                mtu,
+                wireless,
+                virtual_dev,
+                carrier,
                 rx_bytes,
                 tx_bytes,
                 rx_rate,

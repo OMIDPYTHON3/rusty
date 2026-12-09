@@ -44,14 +44,36 @@ fn build_lines(app: &App) -> Vec<Line<'static>> {
         return lines;
     };
 
-    lines.push(widgets::section("CPU", theme));
     let cpu = &snap.cpu;
+    lines.push(widgets::section("System", theme));
+    lines.push(widgets::kv("Host      : ", util::hostname(), theme));
+    lines.push(widgets::kv("Distro    : ", util::distro_name(), theme));
+    lines.push(widgets::kv("Kernel    : ", util::kernel_release(), theme));
+    lines.push(widgets::kv("Arch      : ", cpu.info.arch.clone(), theme));
+    lines.push(Line::from(""));
+
+    lines.push(widgets::section("CPU", theme));
     lines.push(widgets::kv("Vendor    : ", cpu.info.vendor.clone(), theme));
     lines.push(widgets::kv("Model     : ", cpu.info.model.clone(), theme));
     lines.push(widgets::kv("Arch      : ", cpu.info.arch.clone(), theme));
     lines.push(widgets::kv(
         "Cores     : ",
         cpu.info.cores.to_string(),
+        theme,
+    ));
+    lines.push(widgets::kv(
+        "Sockets   : ",
+        cpu.info.sockets.to_string(),
+        theme,
+    ));
+    lines.push(widgets::kv_opt(
+        "Max freq  : ",
+        cpu.info.max_freq_mhz.map(util::format_mhz),
+        theme,
+    ));
+    lines.push(widgets::kv_opt(
+        "Cache     : ",
+        cpu.info.cache_kb.map(|kb| format!("{kb} KiB")),
         theme,
     ));
     lines.push(widgets::kv(
@@ -89,6 +111,21 @@ fn build_lines(app: &App) -> Vec<Line<'static>> {
         cpu.pl2_w.map(|w| format!("{w:.1} W")),
         theme,
     ));
+    let mark = |ok: bool| if ok { "yes" } else { "N/A" };
+    lines.push(Line::from(vec![
+        Span::styled("Sensors   : ", Style::default().fg(theme.fg)),
+        Span::styled(
+            format!(
+                "freq {}  temp {}  power {}  voltage {}  PL1/PL2 {}",
+                mark(cpu.freq_mhz.is_some()),
+                mark(cpu.temp_c.is_some()),
+                mark(cpu.power_w.is_some()),
+                mark(cpu.voltage_v.is_some()),
+                mark(cpu.pl1_w.is_some() || cpu.pl2_w.is_some()),
+            ),
+            Style::default().fg(theme.accent),
+        ),
+    ]));
     if !cpu.per_core.is_empty() {
         let per: Vec<String> = cpu
             .per_core
@@ -109,7 +146,7 @@ fn build_lines(app: &App) -> Vec<Line<'static>> {
     }
     for gpu in &snap.gpus {
         lines.push(Line::from(Span::styled(
-            format!("{} {}", gpu.vendor, gpu.model),
+            gpu.display_name(),
             Style::default()
                 .fg(theme.accent2)
                 .add_modifier(Modifier::BOLD),
@@ -156,6 +193,34 @@ fn build_lines(app: &App) -> Vec<Line<'static>> {
         lines.push(widgets::kv_opt(
             "Fan       : ",
             gpu.fan_rpm.map(|v| format!("{v} RPM")),
+            theme,
+        ));
+        let mut avail = Vec::new();
+        if gpu.util.is_some() {
+            avail.push("util");
+        }
+        if gpu.temp_c.is_some() {
+            avail.push("temp");
+        }
+        if gpu.power_w.is_some() {
+            avail.push("power");
+        }
+        if gpu.clock_mhz.is_some() {
+            avail.push("clock");
+        }
+        if gpu.voltage_v.is_some() {
+            avail.push("voltage");
+        }
+        if gpu.vram_total.is_some() {
+            avail.push("vram");
+        }
+        lines.push(widgets::kv(
+            "Metrics   : ",
+            if avail.is_empty() {
+                "none readable (driver exposes no metrics)".to_string()
+            } else {
+                avail.join(", ")
+            },
             theme,
         ));
     }
@@ -212,7 +277,24 @@ fn build_lines(app: &App) -> Vec<Line<'static>> {
                 .fg(theme.accent2)
                 .add_modifier(Modifier::BOLD),
         )));
-        lines.push(widgets::kv("State     : ", iface.state.clone(), theme));
+        lines.push(widgets::kv(
+            "State     : ",
+            format!(
+                "{} ({}, carrier {}, MTU {})",
+                iface.state,
+                iface.kind(),
+                match iface.carrier {
+                    Some(true) => "up",
+                    Some(false) => "down",
+                    None => "unknown",
+                },
+                iface
+                    .mtu
+                    .map(|m| m.to_string())
+                    .unwrap_or_else(|| "N/A".into()),
+            ),
+            theme,
+        ));
         lines.push(widgets::kv_opt(
             "Speed     : ",
             iface.speed_mbps.map(|s| format!("{s} Mb/s")),

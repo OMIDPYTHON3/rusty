@@ -37,10 +37,10 @@ pub struct DiskDevice {
     pub model: Option<String>,
     pub kind: DiskKind,
     pub size_bytes: u64,
-    pub read_bps: f64,
-    pub write_bps: f64,
-    pub read_iops: f64,
-    pub write_iops: f64,
+    pub read_bps: Option<f64>,
+    pub write_bps: Option<f64>,
+    pub read_iops: Option<f64>,
+    pub write_iops: Option<f64>,
     pub temp_c: Option<f64>,
     pub mountpoint: Option<String>,
 }
@@ -106,7 +106,9 @@ impl DiskCollector {
         };
         let now = Instant::now();
         let mut devices = Vec::new();
+        let mut sysfs_seen = false;
         for entry in util::list_dir("/sys/block") {
+            sysfs_seen = true;
             if ["loop", "ram", "zram", "sr", "fd"]
                 .iter()
                 .any(|p| entry.starts_with(p))
@@ -156,8 +158,55 @@ impl DiskCollector {
                 ));
             }
         }
+        // Some sandboxes hide /sys/block entirely; /proc/partitions still gives
+        // the device inventory and sizes, just without I/O counters.
+        if !sysfs_seen {
+            devices.extend(self.proc_partitions(&mounts));
+        }
         devices.sort_by(|a, b| a.name.cmp(&b.name));
         (devices, mounts)
+    }
+
+    /// Fallback inventory from /proc/partitions (sizes only, no I/O stats).
+    fn proc_partitions(&mut self, mounts: &[MountInfo]) -> Vec<DiskDevice> {
+        let Some(text) = util::read_str("/proc/partitions") else {
+            return Vec::new();
+        };
+        let entries = parse_proc_partitions(&text);
+        let names: Vec<String> = entries.iter().map(|(n, _)| n.clone()).collect();
+        entries
+            .into_iter()
+            .map(|(name, blocks)| {
+                let is_partition = names.iter().any(|other| {
+                    other != &name && name.starts_with(other.as_str()) && {
+                        let rest = &name[other.len()..];
+                        rest.starts_with('p') || rest.starts_with(|c: char| c.is_ascii_digit())
+                    }
+                });
+                let kind = if name.starts_with("dm-") || name.starts_with("md") {
+                    DiskKind::Virtual
+                } else if is_partition {
+                    DiskKind::Partition
+                } else {
+                    DiskKind::Unknown
+                };
+                let mount = mounts
+                    .iter()
+                    .find(|m| m.dev_name.as_deref() == Some(name.as_str()));
+                DiskDevice {
+                    name,
+                    model: None,
+                    kind,
+                    size_bytes: blocks.saturating_mul(1024),
+                    read_bps: None,
+                    write_bps: None,
+                    read_iops: None,
+                    write_iops: None,
+                    temp_c: None,
+                    mountpoint: mount.map(|m| m.mountpoint.clone()),
+                }
+            })
+            .collect()
     }
 
     fn device(&mut self, spec: DeviceSpec, mounts: &[MountInfo], now: Instant) -> DiskDevice {
@@ -168,24 +217,30 @@ impl DiskCollector {
             model,
             size_sectors,
         } = spec;
-        let stat = util::read_str(stat_path)
-            .map(|s| parse_stat(&s))
-            .unwrap_or_default();
-        let (read_bps, write_bps, read_iops, write_iops) = match self.prev.get(name) {
-            Some(prev) => {
+        let stat = util::read_str(stat_path).map(|s| parse_stat(&s));
+        let (read_bps, write_bps, read_iops, write_iops) = match (stat, self.prev.get(name)) {
+            (Some(stat), Some(prev)) => {
                 let secs = now.duration_since(prev.at).as_secs_f64().max(0.001);
                 (
-                    stat.read_sectors.saturating_sub(prev.stat.read_sectors) as f64 * 512.0 / secs,
-                    stat.write_sectors.saturating_sub(prev.stat.write_sectors) as f64 * 512.0
-                        / secs,
-                    stat.read_ios.saturating_sub(prev.stat.read_ios) as f64 / secs,
-                    stat.write_ios.saturating_sub(prev.stat.write_ios) as f64 / secs,
+                    Some(
+                        stat.read_sectors.saturating_sub(prev.stat.read_sectors) as f64 * 512.0
+                            / secs,
+                    ),
+                    Some(
+                        stat.write_sectors.saturating_sub(prev.stat.write_sectors) as f64 * 512.0
+                            / secs,
+                    ),
+                    Some(stat.read_ios.saturating_sub(prev.stat.read_ios) as f64 / secs),
+                    Some(stat.write_ios.saturating_sub(prev.stat.write_ios) as f64 / secs),
                 )
             }
-            None => (0.0, 0.0, 0.0, 0.0),
+            (Some(_), None) => (Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
+            (None, _) => (None, None, None, None),
         };
-        self.prev
-            .insert(name.to_string(), PrevStat { stat, at: now });
+        if let Some(stat) = stat {
+            self.prev
+                .insert(name.to_string(), PrevStat { stat, at: now });
+        }
 
         let mount = mounts.iter().find(|m| m.dev_name.as_deref() == Some(name));
         let temp_c = if kind == DiskKind::Partition {
@@ -225,6 +280,26 @@ fn parse_stat(text: &str) -> DiskStat {
         write_ios: f[4],
         write_sectors: f[6],
     }
+}
+
+/// Parse /proc/partitions rows: major minor #blocks name.
+fn parse_proc_partitions(text: &str) -> Vec<(String, u64)> {
+    text.lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace();
+            let _major = fields.next()?;
+            let _minor = fields.next()?;
+            let blocks: u64 = fields.next()?.parse().ok()?;
+            let name = fields.next()?.to_string();
+            if ["loop", "ram", "zram", "sr", "fd"]
+                .iter()
+                .any(|p| name.starts_with(p))
+            {
+                return None;
+            }
+            Some((name, blocks))
+        })
+        .collect()
 }
 
 fn statvfs(path: &str) -> Option<(u64, u64, u64)> {
@@ -433,6 +508,16 @@ mod tests {
     fn short_stat_is_default() {
         let s = parse_stat("1 2 3");
         assert_eq!(s.read_ios, 0);
+    }
+
+    #[test]
+    fn parses_proc_partitions() {
+        let text = "major minor  #blocks  name\n\n 179        0   61071360 mmcblk0\n 179        1     524288 mmcblk0p1\n 253        0   10485760 dm-0\n";
+        let parts = parse_proc_partitions(text);
+        assert_eq!(parts.len(), 3);
+        assert_eq!(parts[0], ("mmcblk0".to_string(), 61_071_360));
+        assert_eq!(parts[1].0, "mmcblk0p1");
+        assert_eq!(parts[2].0, "dm-0");
     }
 
     #[test]
