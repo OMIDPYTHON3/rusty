@@ -101,10 +101,6 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
     let host = crate::util::hostname();
     let distro = crate::util::distro_name();
     let left = format!(" {host} - {distro}");
-    let cpu = app
-        .cpu_util()
-        .map(|v| format!("{v:.0}%"))
-        .unwrap_or_else(|| "--".to_string());
     let (status, mode) = if app.frozen {
         ("● Frozen", "[FROZEN]")
     } else {
@@ -117,7 +113,7 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
             .map(|s| s.taken.elapsed().as_secs_f64() > 5.0)
             .unwrap_or(false);
     let stale_tag = if stale { " STALE" } else { "" };
-    let right_plain = format!("{status} · {cpu} {mode}{stale_tag} ");
+    let right_plain = format!("{status} {mode}{stale_tag} ");
     let right_len = right_plain.chars().count() as u16 + 1;
 
     let rows = Layout::default()
@@ -149,7 +145,7 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
                     .fg(if app.frozen { theme.warn } else { theme.ok })
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::styled(format!(" · {cpu} "), Style::default().fg(theme.fg)),
+            Span::raw(" "),
             Span::styled(mode, Style::default().fg(theme.accent)),
             Span::styled(stale_tag, Style::default().fg(theme.warn)),
         ])),

@@ -217,10 +217,6 @@ impl App {
             .copied()
     }
 
-    pub fn cpu_util(&self) -> Option<f64> {
-        self.snapshot.as_ref().map(|s| s.cpu.util)
-    }
-
     pub fn ping(&self) -> Option<&PingState> {
         self.snapshot.as_ref().map(|s| &s.ping)
     }
