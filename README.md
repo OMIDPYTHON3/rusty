@@ -1,7 +1,7 @@
-# Strata Monitor
+# Rusty
 
 A professional Linux system monitor for the terminal, written entirely in Rust.
-Strata Monitor reads the kernel's own interfaces (`/proc`, `/sys`, hwmon,
+Rusty reads the kernel's own interfaces (`/proc`, `/sys`, hwmon,
 thermal zones, powercap and DRM) and renders a fast, responsive dashboard with
 [ratatui](https://ratatui.rs) and crossterm.
 
@@ -9,7 +9,7 @@ Dark background, neon green/cyan accents, ASCII-bordered panels, live meters and
 history graphs. No daemon, no web server, no browser, no Docker, no root.
 
 ```
-╭──────────────────────── Strata Monitor ────────────────────────╮
+╭──────────────────────── Rusty ────────────────────────╮
 │▌ host - Ubuntu 24.04 LTS                    ● Live · 12% [LIVE]│
 │[1 Overview] 2 Processes  3 Hardware  4 Storage  5 Network ...  │
 │╭ CPU ─────────────────────────────╮ ╭ GPU ────────────────────╮ │
@@ -44,7 +44,7 @@ history graphs. No daemon, no web server, no browser, no Docker, no root.
 - **Fully customizable dashboard**: every widget and metric can be enabled,
   disabled, added, removed, reordered, given its own refresh interval, and
   pointed at a specific GPU/interface/disk - from inside the terminal.
-- **XDG configuration** at `~/.config/strata-monitor/config.toml`, with automatic
+- **XDG configuration** at `~/.config/rusty/config.toml`, with automatic
   creation, validation, atomic updates, reset to defaults and persistence.
 - **Low overhead**: sampling runs on a background thread; the UI redraws only
   when data or input changes; no polling loop at full speed.
@@ -59,9 +59,9 @@ history graphs. No daemon, no web server, no browser, no Docker, no root.
 ## Build
 
 ```sh
-git clone <repo> && cd strata-monitor
+git clone <repo> && cd rusty
 cargo build --release
-./target/release/strata-monitor
+./target/release/rusty
 ```
 
 The release profile uses `opt-level = 3`, fat LTO, one codegen unit, symbol
@@ -87,7 +87,7 @@ recommended when `cargo --version` is below 1.80.
 ### Install the binary
 
 ```sh
-install -Dm755 target/release/strata-monitor ~/.local/bin/strata-monitor
+install -Dm755 target/release/rusty ~/.local/bin/rusty
 # make sure ~/.local/bin is in PATH
 ```
 
@@ -114,7 +114,7 @@ CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
   cargo build --release --target aarch64-unknown-linux-gnu
 ```
 
-Outputs: `target/<triple>/release/strata-monitor`. Local builds are also copied
+Outputs: `target/<triple>/release/rusty`. Local builds are also copied
 to `dist/` in this working tree.
 
 For a fully static musl binary (optional):
@@ -128,11 +128,11 @@ cargo build --release --target x86_64-unknown-linux-musl
 ## Usage
 
 ```sh
-strata-monitor                    # run
-strata-monitor --config my.toml    # alternate configuration file
-strata-monitor --reset-config     # restore defaults and exit
-strata-monitor --version
-strata-monitor --help
+rusty                    # run
+rusty --config my.toml    # alternate configuration file
+rusty --reset-config     # restore defaults and exit
+rusty --version
+rusty --help
 ```
 
 ### Keyboard controls
@@ -160,9 +160,9 @@ strata-monitor --help
 
 All settings are stored under the XDG base directories:
 
-- Config: `$XDG_CONFIG_HOME/strata-monitor/config.toml`
-  (default `~/.config/strata-monitor/config.toml`)
-- State: `$XDG_STATE_HOME/strata-monitor/` (last section, optional)
+- Config: `$XDG_CONFIG_HOME/rusty/config.toml`
+  (default `~/.config/rusty/config.toml`)
+- State: `$XDG_STATE_HOME/rusty/` (last section, optional)
 
 The file is created automatically on first start. The in-app Settings page
 writes changes atomically. Corrupt files are preserved as `config.toml.invalid`

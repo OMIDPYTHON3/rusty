@@ -346,7 +346,7 @@ mod tests {
 
     #[test]
     fn dpm_clock_uses_active_line() {
-        let dir = std::env::temp_dir().join(format!("strata-dpm-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rusty-dpm-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("pp_dpm_sclk");
         std::fs::write(&path, "0: 500Mhz\n1: 1700Mhz *\n2: 2100Mhz\n").unwrap();

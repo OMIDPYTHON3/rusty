@@ -52,23 +52,23 @@ jobs:
       - name: Package
         run: |
           set -euo pipefail
-          install -Dm755 target/x86_64-unknown-linux-gnu/release/strata-monitor strata-monitor-linux-amd64
-          install -Dm755 target/aarch64-unknown-linux-gnu/release/strata-monitor strata-monitor-linux-arm64
+          install -Dm755 target/x86_64-unknown-linux-gnu/release/rusty rusty-linux-amd64
+          install -Dm755 target/aarch64-unknown-linux-gnu/release/rusty rusty-linux-arm64
           for arch in amd64 arm64; do
-            sha256sum "strata-monitor-linux-$arch" > "strata-monitor-linux-$arch.sha256"
-            file "strata-monitor-linux-$arch" || true
-            ls -l "strata-monitor-linux-$arch" "strata-monitor-linux-$arch.sha256"
+            sha256sum "rusty-linux-$arch" > "rusty-linux-$arch.sha256"
+            file "rusty-linux-$arch" || true
+            ls -l "rusty-linux-$arch" "rusty-linux-$arch.sha256"
           done
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: strata-monitor-linux-binaries
+          name: rusty-linux-binaries
           path: |
-            strata-monitor-linux-amd64
-            strata-monitor-linux-amd64.sha256
-            strata-monitor-linux-arm64
-            strata-monitor-linux-arm64.sha256
+            rusty-linux-amd64
+            rusty-linux-amd64.sha256
+            rusty-linux-arm64
+            rusty-linux-arm64.sha256
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -76,9 +76,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            strata-monitor-linux-amd64
-            strata-monitor-linux-amd64.sha256
-            strata-monitor-linux-arm64
-            strata-monitor-linux-arm64.sha256
+            rusty-linux-amd64
+            rusty-linux-amd64.sha256
+            rusty-linux-arm64
+            rusty-linux-arm64.sha256
           generate_release_notes: true
           fail_on_unmatched_files: true

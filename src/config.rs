@@ -231,7 +231,7 @@ impl Default for GeneralConfig {
     fn default() -> Self {
         Self {
             refresh_ms: 1000,
-            theme: "strata".to_string(),
+            theme: "rusty".to_string(),
             ping_host: "8.8.8.8".to_string(),
             ping_port: 53,
             history_points: 80,
@@ -373,10 +373,10 @@ impl Config {
         }
         if !crate::theme::THEME_NAMES.contains(&self.general.theme.as_str()) {
             notes.push(format!(
-                "unknown theme '{}', using strata",
+                "unknown theme '{}', using rusty",
                 self.general.theme
             ));
-            self.general.theme = "strata".to_string();
+            self.general.theme = "rusty".to_string();
         }
 
         // Dashboard order: keep known widgets, drop duplicates, append missing.
@@ -524,7 +524,7 @@ mod tests {
         assert!(!notes.is_empty());
         assert_eq!(cfg.general.refresh_ms, 250);
         assert_eq!(cfg.general.history_points, 10);
-        assert_eq!(cfg.general.theme, "strata");
+        assert_eq!(cfg.general.theme, "rusty");
         assert_eq!(cfg.dashboard.order.len(), 5);
         assert_eq!(cfg.widgets.cpu.metrics, vec!["util"]);
     }

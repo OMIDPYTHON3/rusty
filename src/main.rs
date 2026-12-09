@@ -1,8 +1,8 @@
-//! Strata Monitor: a professional, lightweight Linux system monitor TUI.
+//! Rusty: a professional, lightweight Linux system monitor TUI.
 //!
 //! The binary has no daemon and no GUI: it samples /proc, /sys, hwmon,
 //! thermal zones, powercap and DRM directly, renders with ratatui, and
-//! persists all customization in ~/.config/strata-monitor/config.toml.
+//! persists all customization in ~/.config/rusty/config.toml.
 
 mod app;
 mod collect;
@@ -32,7 +32,7 @@ fn main() {
     match run() {
         Ok(()) => {}
         Err(err) => {
-            eprintln!("strata-monitor: {err}");
+            eprintln!("rusty: {err}");
             std::process::exit(1);
         }
     }
@@ -70,10 +70,10 @@ fn parse_args() -> Result<Args, Box<dyn Error>> {
 
 fn print_help() {
     println!(
-        "Strata Monitor {version} - Linux system monitor TUI
+        "Rusty {version} - Linux system monitor TUI
 
 USAGE:
-    strata-monitor [OPTIONS]
+    rusty [OPTIONS]
 
 OPTIONS:
     -c, --config <PATH>   Use a specific configuration file
@@ -82,16 +82,16 @@ OPTIONS:
     -V, --version         Print version information
 
 CONFIGURATION:
-    Default: $XDG_CONFIG_HOME/strata-monitor/config.toml
-             (~/.config/strata-monitor/config.toml)
-    State:   $XDG_STATE_HOME/strata-monitor/
+    Default: $XDG_CONFIG_HOME/rusty/config.toml
+             (~/.config/rusty/config.toml)
+    State:   $XDG_STATE_HOME/rusty/
 
 KEYS:
     q quit · ? help · t theme · f freeze · r refresh · Tab section
     1-7 jump to a section · arrows navigate · Enter select
     Space toggle · a add · Delete remove
 
-Strata Monitor reads Linux kernel interfaces (/proc, /sys, hwmon,
+Rusty reads Linux kernel interfaces (/proc, /sys, hwmon,
 thermal, powercap, DRM) and never requires root for ordinary monitoring.",
         version = env!("CARGO_PKG_VERSION")
     );
@@ -101,7 +101,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let args = parse_args()?;
     if args.version {
         println!(
-            "strata-monitor {} ({} {})",
+            "rusty {} ({} {})",
             env!("CARGO_PKG_VERSION"),
             util::arch_label(),
             std::env::consts::OS

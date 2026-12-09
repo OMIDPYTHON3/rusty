@@ -1,6 +1,6 @@
 # Hardware compatibility
 
-Strata Monitor reads only kernel interfaces. If the kernel (or a container)
+Rusty reads only kernel interfaces. If the kernel (or a container)
 does not expose an interface, the metric is displayed as `N/A`; no value is
 estimated, averaged from unrelated sensors or invented.
 

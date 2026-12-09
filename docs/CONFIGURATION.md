@@ -1,11 +1,11 @@
 # Configuration
 
-Strata Monitor follows the XDG Base Directory specification:
+Rusty follows the XDG Base Directory specification:
 
 | Purpose | Path |
 |---|---|
-| Configuration | `$XDG_CONFIG_HOME/strata-monitor/config.toml` (default `~/.config/strata-monitor/config.toml`) |
-| State | `$XDG_STATE_HOME/strata-monitor/session.toml` (default `~/.local/state/strata-monitor/session.toml`) |
+| Configuration | `$XDG_CONFIG_HOME/rusty/config.toml` (default `~/.config/rusty/config.toml`) |
+| State | `$XDG_STATE_HOME/rusty/session.toml` (default `~/.local/state/rusty/session.toml`) |
 
 `XDG_CONFIG_HOME` and `XDG_STATE_HOME` are honored only when they contain
 absolute paths, as the specification requires. A custom configuration file can
@@ -22,7 +22,7 @@ On load, values are repaired rather than trusted blindly:
 
 - `refresh_ms` is clamped to 250–60000 ms.
 - `history_points` is clamped to 10–600.
-- An unknown `theme` falls back to `strata`.
+- An unknown `theme` falls back to `rusty`.
 - An empty `ping_host` becomes `8.8.8.8`; port 0 becomes 53.
 - Duplicate/unknown widget ids are removed from `order`; missing widgets are
   appended.
@@ -38,7 +38,7 @@ with defaults; the event is recorded on the Logs page. `--reset-config` (or
 ```toml
 [general]
 refresh_ms = 1000        # global sampling interval, 250..60000
-theme = "strata"         # strata | amber | ocean | mono | magenta
+theme = "rusty"         # rusty | amber | ocean | mono | magenta
 ping_host = "8.8.8.8"     # TCP probe destination
 ping_port = 53           # TCP probe port
 history_points = 80      # graph samples kept per metric (10..600)
@@ -94,7 +94,7 @@ compact = false
 | Key | Type | Meaning |
 |---|---|---|
 | `refresh_ms` | integer | Global sample interval in milliseconds. The sampler runs at the fastest interval requested by any enabled widget. |
-| `theme` | string | Color theme: `strata` (green/cyan), `amber`, `ocean`, `mono`, `magenta`. `t` cycles and saves it. |
+| `theme` | string | Color theme: `rusty` (green/cyan), `amber`, `ocean`, `mono`, `magenta`. `t` cycles and saves it. |
 | `ping_host` | string | Host probed for latency/loss. Accepts IPv4, IPv6 or a DNS name. |
 | `ping_port` | integer | TCP port used for the probe. Default 53 because `8.8.8.8:53` answers without root. |
 | `history_points` | integer | Number of samples retained for the history graphs. |
@@ -149,5 +149,5 @@ Every accepted change is persisted immediately.
 
 ## Themes
 
-`strata` (default neon green/cyan), `amber`, `ocean`, `mono`, `magenta`.
+`rusty` (default neon green/cyan), `amber`, `ocean`, `mono`, `magenta`.
 The theme name is stored in `general.theme`.

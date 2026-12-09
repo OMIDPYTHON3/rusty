@@ -1,11 +1,11 @@
 [package]
-name = "strata-monitor"
+name = "rusty"
 version = "1.0.0"
 edition = "2021"
 rust-version = "1.80"
-description = "Strata Monitor - a professional, lightweight Linux system monitor TUI"
+description = "Rusty - a professional, lightweight Linux system monitor TUI"
 license = "MIT"
-repository = "https://example.invalid/strata-monitor"
+repository = "https://github.com/OMIDPYTHON3/amo-tui-monitor"
 
 [dependencies]
 ratatui = "0.29"
@@ -22,5 +22,5 @@ panic = "abort"
 strip = true
 
 [[bin]]
-name = "strata-monitor"
+name = "rusty"
 path = "src/main.rs"

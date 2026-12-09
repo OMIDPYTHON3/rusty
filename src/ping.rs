@@ -81,7 +81,7 @@ impl PingProber {
         let thread_state = state.clone();
         let thread_shutdown = shutdown.clone();
         let handle = thread::Builder::new()
-            .name("strata-ping".into())
+            .name("rusty-ping".into())
             .spawn(move || {
                 let mut window: VecDeque<bool> = VecDeque::new();
                 while !thread_shutdown.load(Ordering::Relaxed) {

@@ -1,5 +1,5 @@
 //! Terminal color themes. Every theme keeps a dark background and a
-//! high-contrast accent pair, matching the Strata Monitor reference look.
+//! high-contrast accent pair, matching the Rusty reference look.
 
 use ratatui::style::Color;
 
@@ -18,7 +18,7 @@ pub struct Theme {
     pub gauge_bg: Color,
 }
 
-pub const THEME_NAMES: [&str; 5] = ["strata", "amber", "ocean", "mono", "magenta"];
+pub const THEME_NAMES: [&str; 5] = ["rusty", "amber", "ocean", "mono", "magenta"];
 
 pub fn get(name: &str) -> Theme {
     match name {
@@ -120,15 +120,15 @@ mod tests {
 
     #[test]
     fn cycles_through_all_themes() {
-        let mut name = "strata";
+        let mut name = "rusty";
         for _ in 0..THEME_NAMES.len() {
             name = next(name);
         }
-        assert_eq!(name, "strata");
+        assert_eq!(name, "rusty");
     }
 
     #[test]
     fn unknown_theme_falls_back() {
-        assert_eq!(get("does-not-exist").accent, get("strata").accent);
+        assert_eq!(get("does-not-exist").accent, get("rusty").accent);
     }
 }

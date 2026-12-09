@@ -1,5 +1,5 @@
 //! Overview dashboard: responsive two-column panels with per-widget refresh
-//! gating, matching the Strata reference layout.
+//! gating, matching the Rusty reference layout.
 
 use crate::app::state::WidgetData;
 use crate::app::App;

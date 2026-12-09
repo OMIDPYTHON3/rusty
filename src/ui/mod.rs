@@ -30,7 +30,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
     if area.width < 40 || area.height < 8 {
         let msg = Paragraph::new(vec![
             Line::styled(
-                "Strata Monitor",
+                "Rusty",
                 Style::default()
                     .fg(theme.accent)
                     .add_modifier(Modifier::BOLD),
@@ -51,7 +51,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
         .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.border))
         .title(
-            Line::from(" Strata Monitor ")
+            Line::from(" Rusty ")
                 .style(
                     Style::default()
                         .fg(theme.accent)
@@ -291,7 +291,7 @@ mod tests {
             notes: vec![],
         };
         let unique = format!(
-            "strata-ui-test-{}-{}",
+            "rusty-ui-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

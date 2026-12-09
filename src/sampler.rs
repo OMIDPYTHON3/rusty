@@ -27,7 +27,7 @@ impl Sampler {
         let shutdown = Arc::new(AtomicBool::new(false));
         let thread_shutdown = shutdown.clone();
         let handle = thread::Builder::new()
-            .name("strata-sampler".into())
+            .name("rusty-sampler".into())
             .spawn(move || {
                 let prober = PingProber::spawn(config.clone());
                 let mut collector = Collector::new();

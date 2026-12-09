@@ -217,7 +217,7 @@ mod tests {
 
     #[test]
     fn bar_never_overflows() {
-        let theme = crate::theme::get("strata");
+        let theme = crate::theme::get("rusty");
         let spans = bar(1.5, 10, theme.accent, &theme);
         let text: String = spans.iter().map(|s| s.content.to_string()).collect();
         assert_eq!(text.chars().count(), 10);

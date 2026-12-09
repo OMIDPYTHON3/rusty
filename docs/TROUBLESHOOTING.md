@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Strata Monitor shows `N/A` instead of guessing. If a metric is missing, the
+Rusty shows `N/A` instead of guessing. If a metric is missing, the
 question is almost always "does this kernel expose it, and can this user read
 it?". The Logs page (key `6`) records every interface that was present but
 unreadable, plus configuration events.
@@ -74,7 +74,7 @@ cat /sys/class/powercap/intel-rapl:0/energy_uj
 ```
 
 On some distributions `energy_uj` is mode 0400 and only readable by root.
-Strata Monitor logs this. Running the whole monitor as root is not required;
+Rusty logs this. Running the whole monitor as root is not required;
 if you want package power you can adjust the permissions/udev rule yourself, or
 run it once with elevated privileges. PL1/PL2 constraints may also be absent on
 many laptops and all ARM SoCs.
@@ -128,7 +128,7 @@ stty sane; tput rmcup; tput cnorm
 ## Configuration not found or ignored
 
 - Confirm the path: the Logs page records it at startup, or run
-  `strata-monitor --help`.
+  `rusty --help`.
 - `XDG_CONFIG_HOME` is only honored when absolute.
 - Use `--config /path/to/config.toml` to bypass discovery.
 - A corrupt file is renamed to `config.toml.invalid`; fix it and restart or
@@ -149,4 +149,4 @@ stty sane; tput rmcup; tput cnorm
 ## Reporting a bug
 
 Include: distribution and version, `uname -a`, architecture, the output of
-`strata-monitor --version`, which metrics show N/A, and the Logs page content.
+`rusty --version`, which metrics show N/A, and the Logs page content.

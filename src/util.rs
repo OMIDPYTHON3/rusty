@@ -132,22 +132,22 @@ pub fn home_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("/"))
 }
 
-/// XDG config directory: $XDG_CONFIG_HOME/strata-monitor or ~/.config/strata-monitor
+/// XDG config directory: $XDG_CONFIG_HOME/rusty or ~/.config/rusty
 pub fn config_dir() -> PathBuf {
     env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| home_dir().join(".config"))
-        .join("strata-monitor")
+        .join("rusty")
 }
 
-/// XDG state directory: $XDG_STATE_HOME/strata-monitor or ~/.local/state/strata-monitor
+/// XDG state directory: $XDG_STATE_HOME/rusty or ~/.local/state/rusty
 pub fn state_dir() -> PathBuf {
     env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| home_dir().join(".local/state"))
-        .join("strata-monitor")
+        .join("rusty")
 }
 
 /// Percentage of used over total, guarded against division by zero.
